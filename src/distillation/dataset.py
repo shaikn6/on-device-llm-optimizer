@@ -88,7 +88,8 @@ def batch_iter(
         seed: Random seed for shuffling. Callers looping over epochs must pass a different seed per epoch.
 
     Yields:
-        (tokens, mask): tokens is mx.array of shape [batch_size, max_seq_len],
+        (tokens, mask): tokens is mx.array of shape [batch_size, max_seq_len]
+        (batch_size is the dataset size when the dataset has fewer examples),
         dtype int32. mask is mx.array of the same shape, dtype float32, with
         1.0 at positions that hold a real (pre-padding) token and 0.0 at
         padded positions — derived from each example's true length, not from
