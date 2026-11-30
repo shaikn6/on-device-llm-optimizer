@@ -85,7 +85,7 @@ def batch_iter(
         max_seq_len: Sequences are truncated then padded to this length.
         pad_id: Token id used for padding.
         shuffle: Whether to shuffle at the start of each epoch.
-        seed: Random seed for shuffling.
+        seed: Random seed for shuffling. Callers looping over epochs must pass a different seed per epoch.
 
     Yields:
         (tokens, mask): tokens is mx.array of shape [batch_size, max_seq_len],
@@ -94,11 +94,16 @@ def batch_iter(
         padded positions — derived from each example's true length, not from
         comparing against pad_id (which may collide with a real token id).
     """
+    if not token_lists:
+        raise ValueError("batch_iter received no examples")
     rng = random.Random(seed)
     indices = list(range(len(token_lists)))
     if shuffle:
         rng.shuffle(indices)
 
+    # A dataset smaller than one batch yields a single partial batch rather than nothing,
+    # so callers that loop until a step count is reached cannot spin forever.
+    batch_size = min(batch_size, len(indices))
     for start in range(0, len(indices) - batch_size + 1, batch_size):
         batch_ids = indices[start : start + batch_size]
         batch = []
