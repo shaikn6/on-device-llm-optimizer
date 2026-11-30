@@ -117,8 +117,9 @@ class DistillationTrainer:
         step = 0
         start_time = time.time()
 
+        epoch = 0
         while step < self.steps:
-            for tokens, mask in batch_iter(train_tokens, self.batch_size, self.max_seq_len):
+            for tokens, mask in batch_iter(train_tokens, self.batch_size, self.max_seq_len, seed=epoch):
                 loss, grads = loss_and_grad(self.student, tokens, mask)
                 self.optimizer.update(self.student, grads)
                 mx.eval(self.student.parameters(), self.optimizer.state)
@@ -131,6 +132,7 @@ class DistillationTrainer:
                     self._save_checkpoint(step)
                 if step >= self.steps:
                     break
+            epoch += 1
 
         self._save_final()
         print("Training complete.")

@@ -328,11 +328,12 @@ class TestBatchIter:
             # Just verify it runs without error
             assert len(batches1) > 0
 
-    def test_empty_batch_when_too_few_samples(self):
+    def test_partial_batch_when_too_few_samples(self):
         tokens = [[1, 2, 3]]  # only 1 example
         batches = list(batch_iter(tokens, batch_size=5, max_seq_len=3, shuffle=False))
-        # batch_size=5 > n_examples=1 → no complete batch
-        assert len(batches) == 0
+        # batch_size=5 > n_examples=1 → one partial batch (yielding nothing would hang the trainer loop)
+        assert len(batches) == 1
+        assert batches[0][0].shape == (1, 3)
 
 # ── perplexity.py ─────────────────────────────────────────────────────────────
 
