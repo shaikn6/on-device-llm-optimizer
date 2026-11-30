@@ -47,7 +47,7 @@ def split_windows(
 def train_batches(train: np.ndarray, batch_size: int, seq_len: int, seed: int):
     """Endless generator of random [batch, seq_len] windows from the train stream."""
     rng = np.random.RandomState(seed)
-    hi = len(train) - seq_len
+    hi = len(train) - seq_len + 1  # randint excludes hi, so +1 lets the final window be sampled
     while True:
         starts = rng.randint(0, hi, size=batch_size)
         yield mx.array(np.stack([train[s : s + seq_len] for s in starts]), dtype=mx.int32)
